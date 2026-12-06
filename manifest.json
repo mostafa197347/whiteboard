@@ -1,0 +1,19 @@
+{
+  "name": "Simple Whiteboard - السبورة الذكية",
+  "short_name": "Whiteboard",
+  "description": "سبورة بيضاء خفيفة وسريعة للشرح على الموبايل",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#946B43",
+  "theme_color": "#946B43",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23946B43'/%3E%3Crect x='44' y='44' width='424' height='424' rx='48' fill='%23FFFFFF'/%3E%3Cpath d='M160 352L340 172l36 36-180 180-52 16z' fill='%231E293B'/%3E%3Cpath d='M340 172l24-24a25.5 25.5 0 0 1 36 0l0 0a25.5 25.5 0 0 1 0 36l-24 24z' fill='%23EF4444'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
