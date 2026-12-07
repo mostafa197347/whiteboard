@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Simple Whiteboard</title>
 
-  <!-- PWA Settings -->
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#946B43">
   <meta name="mobile-web-app-capable" content="yes">
@@ -43,7 +42,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Main Board Frame */
     .board-frame {
       position: relative;
       width: 100%;
@@ -52,9 +50,14 @@
       flex-direction: column;
       background: linear-gradient(180deg, var(--wood-inner) 0%, var(--wood-outer) 100%);
       padding: 6px 6px 0 6px;
+      transition: padding 0.15s ease, background 0.15s ease;
     }
 
-    /* White Drawing Surface */
+    .board-frame.no-wood {
+      background: #FFFFFF;
+      padding: 0;
+    }
+
     .canvas-container {
       position: relative;
       flex: 1;
@@ -63,6 +66,10 @@
       overflow: hidden;
       box-shadow: inset 0 0 0 2px var(--wood-dark);
       touch-action: none;
+    }
+
+    .board-frame.no-wood .canvas-container {
+      box-shadow: none;
     }
 
     canvas.layer {
@@ -88,15 +95,14 @@
       z-index: 3;
     }
 
-    /* Floating Text Input */
     .text-overlay-input {
       position: absolute;
-      z-index: 10;
-      min-width: 120px;
+      z-index: 15;
+      min-width: 140px;
       padding: 4px 8px;
       border: 2px dashed var(--accent-blue);
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       outline: none;
       font-family: inherit;
       font-weight: 600;
@@ -106,7 +112,6 @@
       -webkit-user-select: text;
     }
 
-    /* Recording Indicator Pill */
     .rec-badge {
       position: fixed;
       top: 14px;
@@ -116,7 +121,7 @@
       display: none;
       align-items: center;
       gap: 8px;
-      background: rgba(17, 24, 39, 0.88);
+      background: rgba(17, 24, 39, 0.9);
       color: #fff;
       padding: 6px 14px;
       border-radius: 999px;
@@ -153,7 +158,6 @@
       cursor: pointer;
     }
 
-    /* Bottom Toolbar */
     .toolbar {
       position: relative;
       z-index: 20;
@@ -165,7 +169,6 @@
       gap: 6px;
     }
 
-    /* Row 1: Colors */
     .color-row {
       display: grid;
       grid-template-columns: repeat(11, 1fr);
@@ -193,9 +196,6 @@
     }
 
     .rainbow-btn {
-      background: conic-gradient(
-        #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000
-      );
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -208,7 +208,6 @@
       height: 100%;
     }
 
-    /* Row 2: Tools, Sizes, Undo/Redo, More, Save/Pages, Menu */
     .tools-row {
       display: flex;
       align-items: center;
@@ -271,13 +270,14 @@
       height: 34px;
       border-radius: 4px;
       cursor: pointer;
+      background: transparent;
+      border: none;
     }
 
     .save-pages-group:active {
       background: rgba(0, 0, 0, 0.08);
     }
 
-    /* Backdrop & Bottom Sheets */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -296,7 +296,7 @@
       right: 0;
       bottom: 0;
       z-index: 30;
-      background: #F3F4F6;
+      background: var(--sheet-bg);
       border-top-left-radius: 14px;
       border-top-right-radius: 14px;
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
@@ -315,7 +315,7 @@
       text-align: center;
       font-size: 15px;
       font-weight: 500;
-      color: #4B5563;
+      color: var(--text-muted);
       margin: 10px 0 10px 0;
     }
 
@@ -405,7 +405,7 @@
       border: none;
       border-right: 1px solid #E5E7EB;
       background: #FFFFFF;
-      color: #4B5563;
+      color: var(--text-muted);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
@@ -437,7 +437,7 @@
       border-radius: 8px;
       font-size: 14px;
       font-weight: 600;
-      color: #1F2937;
+      color: var(--text-dark);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -462,10 +462,10 @@
 
     .toast {
       position: fixed;
-      top: 16px;
+      top: 56px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
-      background: rgba(17, 24, 39, 0.9);
+      background: rgba(17, 24, 39, 0.92);
       color: #fff;
       padding: 7px 16px;
       border-radius: 999px;
@@ -498,7 +498,6 @@
     </div>
 
     <div class="toolbar" id="toolbar">
-      <!-- Row 1: 10 Colors + Rainbow Picker -->
       <div class="color-row" id="colorRow">
         <button class="color-btn active" data-color="#000000" style="background:#000000;" aria-label="Black"></button>
         <button class="color-btn" data-color="#6E3B1E" style="background:#6E3B1E;" aria-label="Brown"></button>
@@ -517,7 +516,6 @@
         </button>
       </div>
 
-      <!-- Row 2: Eraser, 5 Brush Sizes, Undo, Redo, More, Save+Pages, Menu -->
       <div class="tools-row">
         <button class="tool-btn" id="eraserBtn" title="Eraser" aria-label="Eraser">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -549,7 +547,7 @@
           <span class="dots-more">•••</span>
         </button>
 
-        <div class="save-pages-group" id="pagesSheetBtn" title="Pages & Save" aria-label="Pages and Save">
+        <button class="save-pages-group" id="pagesSheetBtn" title="Pages & Save" aria-label="Pages and Save">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M5 3H17L20 6V20C20 20.6 19.6 21 19 21H5C4.4 21 4 20.6 4 20V4C4 3.4 4.4 3 5 3Z" fill="#A855F7" stroke="#6B21A8" stroke-width="1.3"/>
             <rect x="7" y="4" width="8" height="5" fill="#F3E8FF"/>
@@ -558,7 +556,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round">
             <path d="M18 6L6 18M6 6L18 18"/>
           </svg>
-        </div>
+        </button>
 
         <button class="tool-btn" id="menuBtn" title="Menu" aria-label="Menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2.2" stroke-linecap="round">
@@ -571,17 +569,15 @@
     </div>
   </div>
 
-  <!-- Recording Indicator -->
   <div class="rec-badge" id="recBadge">
     <span class="rec-dot"></span>
     <span id="recTimer">00:00</span>
     <button class="rec-stop-btn" id="stopRecBtn">Stop</button>
   </div>
 
-  <!-- Backdrop -->
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
 
-  <!-- Bottom Sheet 1: More Tools (Text, Photo, Record, Shapes, Grid) -->
+  <!-- Bottom Sheet 1: More Tools -->
   <div class="bottom-sheet" id="moreSheet">
     <div class="top-actions-grid">
       <button class="sheet-tile" id="typeTextTile">
@@ -615,14 +611,14 @@
 
     <div class="sheet-section-title">Draw Shapes</div>
     <div class="shapes-grid" id="shapesGrid">
-      <button class="sheet-tile" data-shape="line">
+      <button class="sheet-tile" data-shape="line" aria-label="Line">
         <div class="tile-box">
           <svg width="32" height="32" viewBox="0 0 32 32" stroke="#6B7280" stroke-width="2.4" stroke-linecap="round">
             <line x1="7" y1="25" x2="25" y2="7"/>
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-shape="arrow">
+      <button class="sheet-tile" data-shape="arrow" aria-label="Arrow">
         <div class="tile-box">
           <svg width="32" height="32" viewBox="0 0 32 32" stroke="#6B7280" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
             <line x1="7" y1="25" x2="25" y2="7"/>
@@ -630,42 +626,42 @@
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-shape="circle">
+      <button class="sheet-tile" data-shape="circle" aria-label="Circle">
         <div class="tile-box">
           <svg width="32" height="32" viewBox="0 0 32 32" stroke="#6B7280" stroke-width="2.4" fill="none">
             <circle cx="16" cy="16" r="10"/>
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-shape="oval">
+      <button class="sheet-tile" data-shape="oval" aria-label="Oval">
         <div class="tile-box">
           <svg width="32" height="32" viewBox="0 0 32 32" stroke="#6B7280" stroke-width="2.4" fill="none">
             <ellipse cx="16" cy="16" rx="8" ry="11"/>
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-shape="square">
+      <button class="sheet-tile" data-shape="square" aria-label="Square">
         <div class="tile-box">
           <svg width="32" height="32" viewBox="0 0 32 32" stroke="#6B7280" stroke-width="2.4" fill="none">
             <rect x="7" y="7" width="18" height="18"/>
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-shape="rect">
+      <button class="sheet-tile" data-shape="rect" aria-label="Rectangle">
         <div class="tile-box">
           <svg width="32" height="32" viewBox="0 0 32 32" stroke="#6B7280" stroke-width="2.4" fill="none">
             <rect x="5" y="10" width="22" height="12"/>
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-shape="triangle">
+      <button class="sheet-tile" data-shape="triangle" aria-label="Triangle">
         <div class="tile-box">
           <svg width="32" height="32" viewBox="0 0 32 32" stroke="#6B7280" stroke-width="2.4" stroke-linejoin="round" fill="none">
             <polygon points="16,6 26,25 6,25"/>
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-shape="pentagon">
+      <button class="sheet-tile" data-shape="pentagon" aria-label="Pentagon">
         <div class="tile-box">
           <svg width="32" height="32" viewBox="0 0 32 32" stroke="#6B7280" stroke-width="2.4" stroke-linejoin="round" fill="none">
             <polygon points="16,6 26,13 22,25 10,25 6,13"/>
@@ -676,7 +672,7 @@
 
     <div class="sheet-section-title">Draw Grid</div>
     <div class="grid-options-row" id="gridOptionsRow">
-      <button class="sheet-tile" data-grid="horizontal">
+      <button class="sheet-tile" data-grid="horizontal" aria-label="Horizontal Lines">
         <div class="tile-box">
           <svg width="34" height="34" viewBox="0 0 34 34" stroke="#9CA3AF" stroke-width="1.8" stroke-dasharray="3 2">
             <line x1="5" y1="9" x2="29" y2="9"/>
@@ -685,7 +681,7 @@
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-grid="vertical">
+      <button class="sheet-tile" data-grid="vertical" aria-label="Vertical Lines">
         <div class="tile-box">
           <svg width="34" height="34" viewBox="0 0 34 34" stroke="#9CA3AF" stroke-width="1.8" stroke-dasharray="3 2">
             <line x1="9" y1="5" x2="9" y2="29"/>
@@ -694,7 +690,7 @@
           </svg>
         </div>
       </button>
-      <button class="sheet-tile" data-grid="squares">
+      <button class="sheet-tile" data-grid="squares" aria-label="Squares Grid">
         <div class="tile-box">
           <svg width="34" height="34" viewBox="0 0 34 34" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="2.5 1.5">
             <line x1="6" y1="10" x2="28" y2="10"/>
@@ -803,4 +799,782 @@
       const MAX_PAGES = 10;
       const MAX_HISTORY = 25;
 
-      let state = {
+      function createEmptyPage() {
+        return {
+          imageDataUrl: null,
+          undoStack: [],
+          redoStack: []
+        };
+      }
+
+      const state = {
+        color: '#000000',
+        size: 5,
+        mode: 'pen',
+        shape: null,
+        grid: 'none',
+        woodFrame: true,
+        pages: [createEmptyPage()],
+        currentPage: 0,
+        drawing: false,
+        startPt: null,
+        lastPt: null,
+        isRecording: false,
+        mediaRecorder: null,
+        recordedChunks: [],
+        recSeconds: 0,
+        recInterval: null,
+        activeTextInput: null
+      };
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      const backdrop = document.getElementById('sheetBackdrop');
+      const sheets = {
+        moreSheet: document.getElementById('moreSheet'),
+        pagesSheet: document.getElementById('pagesSheet'),
+        menuSheet: document.getElementById('menuSheet')
+      };
+
+      function openSheet(id) {
+        commitActiveTextInput();
+        closeAllSheets(false);
+        backdrop.classList.add('open');
+        sheets[id].classList.add('open');
+      }
+
+      function closeAllSheets(hideBackdrop = true) {
+        Object.values(sheets).forEach((s) => s.classList.remove('open'));
+        if (hideBackdrop) backdrop.classList.remove('open');
+      }
+
+      backdrop.addEventListener('click', () => closeAllSheets(true));
+      document.querySelectorAll('[data-close-sheet]').forEach((btn) => {
+        btn.addEventListener('click', () => closeAllSheets(true));
+      });
+
+      function getDpr() {
+        return Math.min(window.devicePixelRatio || 1, 2);
+      }
+
+      function getCurrentPageObj() {
+        return state.pages[state.currentPage];
+      }
+
+      function snapshotDrawCanvas() {
+        if (drawCanvas.width === 0 || drawCanvas.height === 0) return null;
+        return drawCanvas.toDataURL('image/png');
+      }
+
+      function loadImageOntoDrawCanvas(dataUrl, callback) {
+        ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        if (!dataUrl) {
+          if (callback) callback();
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+          ctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+          if (callback) callback();
+        };
+        img.src = dataUrl;
+      }
+
+      function pushHistory() {
+        const page = getCurrentPageObj();
+        const snap = snapshotDrawCanvas();
+        if (!snap) return;
+        page.undoStack.push(snap);
+        if (page.undoStack.length > MAX_HISTORY) page.undoStack.shift();
+        page.redoStack = [];
+        page.imageDataUrl = snap;
+        updateUndoRedoButtons();
+      }
+
+      function updateUndoRedoButtons() {
+        const page = getCurrentPageObj();
+        document.getElementById('undoBtn').classList.toggle('disabled', page.undoStack.length === 0);
+        document.getElementById('redoBtn').classList.toggle('disabled', page.redoStack.length === 0);
+      }
+
+      function renderGrid() {
+        const w = gridCanvas.width;
+        const h = gridCanvas.height;
+        gridCtx.clearRect(0, 0, w, h);
+        if (state.grid === 'none' || w === 0 || h === 0) return;
+
+        const step = Math.max(24, Math.round(36 * getDpr()));
+        gridCtx.save();
+        gridCtx.strokeStyle = 'rgba(156, 163, 175, 0.55)';
+        gridCtx.lineWidth = Math.max(1, getDpr());
+        gridCtx.setLineDash([4 * getDpr(), 3 * getDpr()]);
+
+        if (state.grid === 'horizontal' || state.grid === 'squares') {
+          for (let y = step; y < h; y += step) {
+            gridCtx.beginPath();
+            gridCtx.moveTo(0, y);
+            gridCtx.lineTo(w, y);
+            gridCtx.stroke();
+          }
+        }
+
+        if (state.grid === 'vertical' || state.grid === 'squares') {
+          for (let x = step; x < w; x += step) {
+            gridCtx.beginPath();
+            gridCtx.moveTo(x, 0);
+            gridCtx.lineTo(x, h);
+            gridCtx.stroke();
+          }
+        }
+
+        gridCtx.restore();
+      }
+
+      function resizeCanvases() {
+        const rect = container.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const prevSnap = snapshotDrawCanvas() || getCurrentPageObj().imageDataUrl;
+        const dpr = getDpr();
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+
+        [gridCanvas, drawCanvas, previewCanvas].forEach((c) => {
+          c.width = targetW;
+          c.height = targetH;
+        });
+
+        renderGrid();
+        if (prevSnap) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+            ctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+          };
+          img.src = prevSnap;
+        }
+      }
+
+      const colorBtns = document.querySelectorAll('.color-btn[data-color]');
+      const rainbowBtn = document.getElementById('rainbowBtn');
+      const customColorInput = document.getElementById('customColorInput');
+
+      function setActiveColor(hex) {
+        state.color = hex;
+        colorBtns.forEach((b) => b.classList.toggle('active', b.dataset.color.toLowerCase() === hex.toLowerCase()));
+        rainbowBtn.classList.toggle('active', ![...colorBtns].some((b) => b.dataset.color.toLowerCase() === hex.toLowerCase()));
+        if (state.mode === 'eraser') {
+          state.mode = 'pen';
+          updateToolHighlights();
+        }
+      }
+
+      colorBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setActiveColor(btn.dataset.color));
+      });
+
+      rainbowBtn.addEventListener('click', () => customColorInput.click());
+      customColorInput.addEventListener('input', (e) => setActiveColor(e.target.value));
+
+      const sizeBtns = document.querySelectorAll('.tool-btn[data-size]');
+      const eraserBtn = document.getElementById('eraserBtn');
+
+      function updateToolHighlights() {
+        eraserBtn.classList.toggle('active', state.mode === 'eraser');
+        sizeBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.size) === state.size));
+        document.querySelectorAll('#shapesGrid .sheet-tile .tile-box').forEach((box) => {
+          const parentShape = box.parentElement.dataset.shape;
+          box.classList.toggle('selected', state.mode === 'shape' && state.shape === parentShape);
+        });
+        document.querySelectorAll('#gridOptionsRow .sheet-tile .tile-box').forEach((box) => {
+          const parentGrid = box.parentElement.dataset.grid;
+          box.classList.toggle('selected', state.grid === parentGrid);
+        });
+      }
+
+      eraserBtn.addEventListener('click', () => {
+        commitActiveTextInput();
+        state.mode = state.mode === 'eraser' ? 'pen' : 'eraser';
+        state.shape = null;
+        updateToolHighlights();
+      });
+
+      sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.size = Number(btn.dataset.size);
+          if (state.mode === 'shape' || state.mode === 'text') {
+            state.mode = 'pen';
+            state.shape = null;
+          }
+          updateToolHighlights();
+        });
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', () => {
+        commitActiveTextInput();
+        const page = getCurrentPageObj();
+        if (page.undoStack.length === 0) return;
+        const currentSnap = snapshotDrawCanvas();
+        if (currentSnap) page.redoStack.push(currentSnap);
+        const prevSnap = page.undoStack.pop();
+        page.imageDataUrl = prevSnap;
+        loadImageOntoDrawCanvas(prevSnap, updateUndoRedoButtons);
+      });
+
+      document.getElementById('redoBtn').addEventListener('click', () => {
+        commitActiveTextInput();
+        const page = getCurrentPageObj();
+        if (page.redoStack.length === 0) return;
+        const currentSnap = snapshotDrawCanvas();
+        if (currentSnap) page.undoStack.push(currentSnap);
+        const nextSnap = page.redoStack.pop();
+        page.imageDataUrl = nextSnap;
+        loadImageOntoDrawCanvas(nextSnap, updateUndoRedoButtons);
+      });
+
+      document.getElementById('moreToolsBtn').addEventListener('click', () => openSheet('moreSheet'));
+
+      function commitActiveTextInput() {
+        const inp = state.activeTextInput;
+        if (!inp) return;
+        const text = inp.value.trim();
+        const leftPx = parseFloat(inp.style.left) || 20;
+        const topPx = parseFloat(inp.style.top) || 20;
+        const fontSizePx = parseFloat(inp.style.fontSize) || (16 + state.size * 1.2);
+        const dpr = getDpr();
+
+        state.activeTextInput = null;
+        inp.remove();
+
+        if (text) {
+          pushHistory();
+          ctx.save();
+          ctx.fillStyle = state.color;
+          ctx.font = `600 ${Math.round(fontSizePx * dpr)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.textBaseline = 'top';
+          const lines = text.split('\n');
+          const lineHeight = fontSizePx * 1.25 * dpr;
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, leftPx * dpr, (topPx * dpr) + idx * lineHeight);
+          });
+          ctx.restore();
+          getCurrentPageObj().imageDataUrl = snapshotDrawCanvas();
+        }
+      }
+
+      function spawnTextBox(clientX, clientY) {
+        commitActiveTextInput();
+        const rect = container.getBoundingClientRect();
+        const x = Math.max(8, Math.min(clientX - rect.left, rect.width - 160));
+        const y = Math.max(8, Math.min(clientY - rect.top, rect.height - 50));
+        const fontSize = 16 + state.size * 1.2;
+
+        const input = document.createElement('textarea');
+        input.className = 'text-overlay-input';
+        input.rows = 1;
+        input.placeholder = 'Type here...';
+        input.style.left = `${x}px`;
+        input.style.top = `${y}px`;
+        input.style.fontSize = `${fontSize}px`;
+        input.style.color = state.color;
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            commitActiveTextInput();
+          } else if (e.key === 'Escape') {
+            state.activeTextInput = null;
+            input.remove();
+          }
+        });
+
+        input.addEventListener('blur', () => {
+          setTimeout(() => {
+            if (state.activeTextInput === input) commitActiveTextInput();
+          }, 80);
+        });
+
+        container.appendChild(input);
+        state.activeTextInput = input;
+        input.focus();
+      }
+
+      document.getElementById('typeTextTile').addEventListener('click', () => {
+        closeAllSheets(true);
+        state.mode = 'text';
+        state.shape = null;
+        updateToolHighlights();
+        const rect = container.getBoundingClientRect();
+        spawnTextBox(rect.left + rect.width * 0.25, rect.top + rect.height * 0.25);
+      });
+
+      const photoFileInput = document.getElementById('photoFileInput');
+      document.getElementById('loadPhotoTile').addEventListener('click', () => {
+        closeAllSheets(true);
+        photoFileInput.value = '';
+        photoFileInput.click();
+      });
+
+      photoFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            pushHistory();
+            const maxW = drawCanvas.width * 0.7;
+            const maxH = drawCanvas.height * 0.7;
+            const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            const x = (drawCanvas.width - drawW) / 2;
+            const y = (drawCanvas.height - drawH) / 2;
+            ctx.drawImage(img, x, y, drawW, drawH);
+            getCurrentPageObj().imageDataUrl = snapshotDrawCanvas();
+            showToast('Photo added');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      const recBadge = document.getElementById('recBadge');
+      const recTimer = document.getElementById('recTimer');
+      const stopRecBtn = document.getElementById('stopRecBtn');
+
+      function formatRecTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function buildCompositeStream() {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = drawCanvas.width;
+        tempCanvas.height = drawCanvas.height;
+        const tCtx = tempCanvas.getContext('2d');
+
+        let rafId = null;
+        function pumpFrame() {
+          if (!state.isRecording) return;
+          tCtx.fillStyle = '#FFFFFF';
+          tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+          tCtx.drawImage(gridCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
+          tCtx.drawImage(drawCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
+          tCtx.drawImage(previewCanvas, 0, 0, tempCanvas.width, tempCanvas.height);
+          rafId = requestAnimationFrame(pumpFrame);
+        }
+
+        const stream = tempCanvas.captureStream(30);
+        state.isRecording = true;
+        pumpFrame();
+
+        stream._stopPump = () => {
+          if (rafId) cancelAnimationFrame(rafId);
+        };
+        return stream;
+      }
+
+      function startRecording() {
+        if (state.isRecording) return;
+        if (typeof HTMLCanvasElement.prototype.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+          showToast('Recording not supported on this browser');
+          return;
+        }
+
+        const stream = buildCompositeStream();
+        const mimeCandidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+        const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+
+        try {
+          state.mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        } catch (err) {
+          stream._stopPump();
+          state.isRecording = false;
+          showToast('Unable to start recorder');
+          return;
+        }
+
+        state.recordedChunks = [];
+        state.mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) state.recordedChunks.push(ev.data);
+        };
+
+        state.mediaRecorder.onstop = () => {
+          stream._stopPump();
+          stream.getTracks().forEach((t) => t.stop());
+          clearInterval(state.recInterval);
+          recBadge.classList.remove('active');
+
+          const finalMime = state.mediaRecorder.mimeType || chosenMime || 'video/webm';
+          const blob = new Blob(state.recordedChunks, { type: finalMime });
+          if (blob.size > 0) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `whiteboard-page-${state.currentPage + 1}.${finalMime.includes('mp4') ? 'mp4' : 'webm'}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast('Video saved');
+          }
+          state.isRecording = false;
+        };
+
+        state.mediaRecorder.start(250);
+        state.recSeconds = 0;
+        recTimer.textContent = '00:00';
+        recBadge.classList.add('active');
+        state.recInterval = setInterval(() => {
+          state.recSeconds += 1;
+          recTimer.textContent = formatRecTime(state.recSeconds);
+        }, 1000);
+        showToast('Recording board...');
+      }
+
+      function stopRecording() {
+        if (!state.isRecording || !state.mediaRecorder) return;
+        if (state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.stop();
+        }
+      }
+
+      document.getElementById('recordVideoTile').addEventListener('click', () => {
+        closeAllSheets(true);
+        startRecording();
+      });
+
+      stopRecBtn.addEventListener('click', stopRecording);
+
+      document.querySelectorAll('#shapesGrid .sheet-tile').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          commitActiveTextInput();
+          const chosenShape = btn.dataset.shape;
+          if (state.mode === 'shape' && state.shape === chosenShape) {
+            state.mode = 'pen';
+            state.shape = null;
+          } else {
+            state.mode = 'shape';
+            state.shape = chosenShape;
+          }
+          updateToolHighlights();
+          closeAllSheets(true);
+        });
+      });
+
+      document.querySelectorAll('#gridOptionsRow .sheet-tile').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const g = btn.dataset.grid;
+          state.grid = state.grid === g ? 'none' : g;
+          renderGrid();
+          updateToolHighlights();
+          closeAllSheets(true);
+        });
+      });
+
+      function getPoint(e) {
+        const rect = drawCanvas.getBoundingClientRect();
+        const scaleX = drawCanvas.width / rect.width;
+        const scaleY = drawCanvas.height / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      }
+
+      function drawShapeOnContext(targetCtx, shapeType, p1, p2) {
+        targetCtx.save();
+        targetCtx.strokeStyle = state.color;
+        targetCtx.fillStyle = state.color;
+        targetCtx.lineWidth = Math.max(2, state.size * getDpr());
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+
+        const x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+        const minX = Math.min(x1, x2), minY = Math.min(y1, y2);
+        const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
+
+        if (shapeType === 'line') {
+          targetCtx.beginPath();
+          targetCtx.moveTo(x1, y1);
+          targetCtx.lineTo(x2, y2);
+          targetCtx.stroke();
+        } else if (shapeType === 'arrow') {
+          targetCtx.beginPath();
+          targetCtx.moveTo(x1, y1);
+          targetCtx.lineTo(x2, y2);
+          targetCtx.stroke();
+
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          const headLen = Math.max(14 * getDpr(), state.size * 3.5 * getDpr());
+          targetCtx.beginPath();
+          targetCtx.moveTo(x2, y2);
+          targetCtx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+          targetCtx.moveTo(x2, y2);
+          targetCtx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+          targetCtx.stroke();
+        } else if (shapeType === 'circle') {
+          const r = Math.hypot(x2 - x1, y2 - y1);
+          targetCtx.beginPath();
+          targetCtx.arc(x1, y1, r, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else if (shapeType === 'oval') {
+          targetCtx.beginPath();
+          targetCtx.ellipse(minX + w / 2, minY + h / 2, Math.max(2, w / 2), Math.max(2, h / 2), 0, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else if (shapeType === 'square') {
+          const side = Math.max(w, h);
+          const sx = x2 >= x1 ? x1 : x1 - side;
+          const sy = y2 >= y1 ? y1 : y1 - side;
+          targetCtx.strokeRect(sx, sy, side, side);
+        } else if (shapeType === 'rect') {
+          targetCtx.strokeRect(minX, minY, w, h);
+        } else if (shapeType === 'triangle') {
+          targetCtx.beginPath();
+          targetCtx.moveTo(minX + w / 2, minY);
+          targetCtx.lineTo(minX + w, minY + h);
+          targetCtx.lineTo(minX, minY + h);
+          targetCtx.closePath();
+          targetCtx.stroke();
+        } else if (shapeType === 'pentagon') {
+          const cx = minX + w / 2;
+          const cy = minY + h / 2;
+          const rx = Math.max(4, w / 2);
+          const ry = Math.max(4, h / 2);
+          targetCtx.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+            const px = cx + rx * Math.cos(ang);
+            const py = cy + ry * Math.sin(ang);
+            if (i === 0) targetCtx.moveTo(px, py);
+            else targetCtx.lineTo(px, py);
+          }
+          targetCtx.closePath();
+          targetCtx.stroke();
+        }
+
+        targetCtx.restore();
+      }
+
+      drawCanvas.addEventListener('pointerdown', (e) => {
+        if (state.activeTextInput && e.target !== state.activeTextInput) {
+          commitActiveTextInput();
+          return;
+        }
+        if (state.mode === 'text') {
+          spawnTextBox(e.clientX, e.clientY);
+          return;
+        }
+
+        e.preventDefault();
+        drawCanvas.setPointerCapture(e.pointerId);
+        pushHistory();
+
+        const pt = getPoint(e);
+        state.drawing = true;
+        state.startPt = pt;
+        state.lastPt = pt;
+
+        if (state.mode === 'pen' || state.mode === 'eraser') {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = (state.mode === 'eraser' ? state.size * 2.4 : state.size) * getDpr();
+          ctx.strokeStyle = state.mode === 'eraser' ? '#FFFFFF' : state.color;
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          ctx.lineTo(pt.x + 0.01, pt.y + 0.01);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      drawCanvas.addEventListener('pointermove', (e) => {
+        if (!state.drawing) return;
+        e.preventDefault();
+        const pt = getPoint(e);
+
+        if (state.mode === 'pen' || state.mode === 'eraser') {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = (state.mode === 'eraser' ? state.size * 2.4 : state.size) * getDpr();
+          ctx.strokeStyle = state.mode === 'eraser' ? '#FFFFFF' : state.color;
+          ctx.beginPath();
+          ctx.moveTo(state.lastPt.x, state.lastPt.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+          ctx.restore();
+          state.lastPt = pt;
+        } else if (state.mode === 'shape' && state.shape) {
+          prevCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+          drawShapeOnContext(prevCtx, state.shape, state.startPt, pt);
+          state.lastPt = pt;
+        }
+      });
+
+      function endPointerStroke(e) {
+        if (!state.drawing) return;
+        state.drawing = false;
+        const pt = e && e.clientX !== undefined ? getPoint(e) : state.lastPt;
+
+        if (state.mode === 'shape' && state.shape && state.startPt && pt) {
+          prevCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+          drawShapeOnContext(ctx, state.shape, state.startPt, pt);
+        }
+
+        getCurrentPageObj().imageDataUrl = snapshotDrawCanvas();
+        state.startPt = null;
+        state.lastPt = null;
+      }
+
+      drawCanvas.addEventListener('pointerup', endPointerStroke);
+      drawCanvas.addEventListener('pointercancel', endPointerStroke);
+
+      const pagesSelector = document.getElementById('pagesSelector');
+
+      function renderPagesSelector() {
+        pagesSelector.innerHTML = '';
+        for (let i = 0; i < state.pages.length; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'page-num-btn' + (i === state.currentPage ? ' active' : '');
+          btn.textContent = String(i + 1);
+          btn.addEventListener('click', () => switchToPage(i));
+          pagesSelector.appendChild(btn);
+        }
+      }
+
+      function switchToPage(idx) {
+        if (idx < 0 || idx >= state.pages.length) return;
+        commitActiveTextInput();
+        getCurrentPageObj().imageDataUrl = snapshotDrawCanvas();
+        state.currentPage = idx;
+        loadImageOntoDrawCanvas(getCurrentPageObj().imageDataUrl, () => {
+          updateUndoRedoButtons();
+          renderPagesSelector();
+        });
+      }
+
+      document.getElementById('pagesSheetBtn').addEventListener('click', () => {
+        renderPagesSelector();
+        openSheet('pagesSheet');
+      });
+
+      document.getElementById('clearPageTile').addEventListener('click', () => {
+        commitActiveTextInput();
+        pushHistory();
+        ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        getCurrentPageObj().imageDataUrl = null;
+        closeAllSheets(true);
+        showToast('Page cleared');
+      });
+
+      document.getElementById('savePageTile').addEventListener('click', () => {
+        commitActiveTextInput();
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = drawCanvas.width;
+        exportCanvas.height = drawCanvas.height;
+        const eCtx = exportCanvas.getContext('2d');
+        eCtx.fillStyle = '#FFFFFF';
+        eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        eCtx.drawImage(gridCanvas, 0, 0, exportCanvas.width, exportCanvas.height);
+        eCtx.drawImage(drawCanvas, 0, 0, exportCanvas.width, exportCanvas.height);
+
+        const link = document.createElement('a');
+        link.download = `whiteboard-page-${state.currentPage + 1}.png`;
+        link.href = exportCanvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        closeAllSheets(true);
+        showToast('Image saved');
+      });
+
+      document.getElementById('addPageTile').addEventListener('click', () => {
+        if (state.pages.length >= MAX_PAGES) {
+          showToast(`Max ${MAX_PAGES} pages`);
+          return;
+        }
+        commitActiveTextInput();
+        getCurrentPageObj().imageDataUrl = snapshotDrawCanvas();
+        state.pages.push(createEmptyPage());
+        state.currentPage = state.pages.length - 1;
+        ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        updateUndoRedoButtons();
+        renderPagesSelector();
+        showToast(`Page ${state.currentPage + 1} added`);
+      });
+
+      document.getElementById('removePageTile').addEventListener('click', () => {
+        if (state.pages.length <= 1) {
+          showToast('At least one page required');
+          return;
+        }
+        commitActiveTextInput();
+        state.pages.splice(state.currentPage, 1);
+        if (state.currentPage >= state.pages.length) {
+          state.currentPage = state.pages.length - 1;
+        }
+        loadImageOntoDrawCanvas(getCurrentPageObj().imageDataUrl, () => {
+          updateUndoRedoButtons();
+          renderPagesSelector();
+          showToast('Page removed');
+        });
+      });
+
+      const woodStatusLabel = document.getElementById('woodStatusLabel');
+      document.getElementById('menuBtn').addEventListener('click', () => {
+        woodStatusLabel.textContent = state.woodFrame ? 'ON' : 'OFF';
+        openSheet('menuSheet');
+      });
+
+      document.getElementById('toggleWoodBtn').addEventListener('click', () => {
+        state.woodFrame = !state.woodFrame;
+        boardFrame.classList.toggle('no-wood', !state.woodFrame);
+        woodStatusLabel.textContent = state.woodFrame ? 'ON' : 'OFF';
+        resizeCanvases();
+      });
+
+      document.getElementById('clearGridBtn').addEventListener('click', () => {
+        state.grid = 'none';
+        renderGrid();
+        updateToolHighlights();
+        closeAllSheets(true);
+        showToast('Grid removed');
+      });
+
+      document.getElementById('fullResetAllBtn').addEventListener('click', () => {
+        commitActiveTextInput();
+        state.pages = [createEmptyPage()];
+        state.currentPage = 0;
+        state.grid = 'none';
+        ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        renderGrid();
+        updateUndoRedoButtons();
+        updateToolHighlights();
+        renderPagesSelector();
+        closeAllSheets(true);
+        showToast('All pages reset');
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+      updateToolHighlights();
+      updateUndoRedoButtons();
+      renderPagesSelector();
+    })();
+  </script>
+</body>
+</html>
+```[cite: 1]
